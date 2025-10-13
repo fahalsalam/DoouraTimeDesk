@@ -1,0 +1,392 @@
+import { useEffect, useState } from 'react';
+import { AppSidebar } from '@/components/app-sidebar';
+import { TaskFilters } from '@/components/TaskFilters';
+import { TaskManagementFilters } from '@/components/TaskManagementFilters';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Calendar, Menu, Plus, Settings, LogOut } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import Dashboard from '@/pages/Dashboard';
+import AdminDashboard from '@/pages/AdminDashboard';
+import CheckInOutPage from '@/pages/CheckInOutPage';
+import Tasks from '@/pages/Tasks';
+import TaskManagement, { TaskManagementRef } from '@/pages/TaskManagement';
+import TaskDetailsPage from '@/pages/TaskDetailsPage';
+import Screenshot from '@/pages/Screenshot';
+import History from '@/pages/History';
+
+import { useAuth } from '../hooks/useAuth';
+import { useNavigation } from '../hooks/useNavigation';
+import { useTimeTracking } from '../hooks/useTimeTracking';
+import { useTaskManagement } from '../hooks/useTaskManagement';
+import { useNotificationStore } from '../stores/NotificationStore';
+import { apiService } from '../../services/api';
+import { tokenService } from '../../services/tokenService';
+
+interface LayoutProps {
+  onLogout: () => void;
+  onCheckOut?: () => void;
+  onCreateTask?: () => void;
+}
+
+// Header component that can access task filters context
+function HeaderContent({ 
+  currentPage, 
+  pageTitle, 
+  onCreateTask, 
+  selectedTask, 
+  canGoBack, 
+  onBack,
+  onToggleSidebar,
+  onLogout,
+  employeeName
+}: {
+  currentPage: string;
+  pageTitle: string;
+  onCreateTask?: () => void;
+  selectedTask?: any | null;
+  canGoBack: boolean;
+  onBack?: () => void;
+  onToggleSidebar: () => void;
+  onLogout: () => void;
+  employeeName: string;
+}) {
+  const { users, loading } = useTaskManagement();
+  const { isAdmin } = useAuth();
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+
+  const handleLogout = () => {
+    setShowLogoutDialog(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutDialog(false);
+    onLogout();
+  };
+
+  return (
+    <header className="bg-card border-b">
+      <div className="px-4 py-3">
+        <div className="flex items-center justify-between">
+          {/* Left Section */}
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onToggleSidebar}
+              className="lg:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </Button>
+
+            {/* Back Button */}
+            {canGoBack && onBack && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onBack}
+                className="flex items-center gap-2 border-gray-300 hover:bg-gray-50"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span className="hidden sm:inline">Back</span>
+              </Button>
+            )}
+
+            {/* Page Title - Desktop */}
+            <div className="hidden md:block">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 bg-primary rounded-full"></div>
+                <h1 className="text-xl font-bold text-foreground tracking-tight">
+                  {pageTitle}
+                </h1>
+                {currentPage === 'taskdetails' && selectedTask && (
+                  <span className="text-sm text-muted-foreground">
+                    • {selectedTask.title || 'Task'}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Page Title - Mobile */}
+            <div className="md:hidden">
+              <div className="flex items-center gap-2">
+                <div className="h-1.5 w-1.5 bg-primary rounded-full"></div>
+                <h1 className="text-lg font-bold text-foreground">
+                  {pageTitle}
+                </h1>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Section */}
+          <div className="flex items-center space-x-4">
+            {/* Filters Section */}
+            {currentPage === 'tasks' && (
+              <>
+                <div className="hidden md:flex items-center space-x-2">
+                  <TaskFilters />
+                </div>
+                <Separator orientation="vertical" className="h-6 hidden md:block" />
+              </>
+            )}
+
+            {currentPage === 'taskmanagement' && (
+              <>
+                <div className="hidden md:flex items-center space-x-2">
+                  <TaskManagementFilters />
+                </div>
+                <Separator orientation="vertical" className="h-6 hidden md:block" />
+              </>
+            )}
+
+            {/* Action Buttons */}
+            {currentPage === 'taskmanagement' && onCreateTask && (
+              <>
+                <Button 
+                  onClick={onCreateTask} 
+                  className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-2 shadow-md hover:shadow-lg transition-all duration-200"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Add Task</span>
+                </Button>
+                <Separator orientation="vertical" className="h-6 hidden md:block" />
+              </>
+            )}
+
+            {/* User Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="flex items-center space-x-2">
+                  <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                    <span className="text-sm font-medium text-primary">
+                      {employeeName?.charAt(0) || 'U'}
+                    </span>
+                  </div>
+                  <div className="hidden md:block text-left">
+                    <div className="text-sm font-medium">{employeeName || 'User'}</div>
+                    <div className="text-xs text-muted-foreground">{isAdmin ? 'Admin' : 'Employee'}</div>
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout} className="text-destructive">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </div>
+
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to logout? You will need to sign in again to access the application.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmLogout} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Yes, Logout
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </header>
+  );
+}
+
+export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
+  const { user, isAdmin, displayName } = useAuth();
+  const { 
+    currentPage, 
+    selectedTask, 
+    pageTitle, 
+    canCreateTask, 
+    canGoBack,
+    setCurrentPage, 
+    viewTask, 
+    editTask, 
+    deleteTask, 
+    goBack 
+  } = useNavigation();
+  
+  const { loadCurrentSession } = useTimeTracking();
+  const { addSuccess, addInfo, addWarning } = useNotificationStore();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Initialize with appropriate page based on user role
+  useEffect(() => {
+    if (isAdmin) {
+      setCurrentPage('admindashboard');
+    } else {
+      setCurrentPage('dashboard');
+    }
+  }, [isAdmin, setCurrentPage]);
+
+  // Setup token validation and logout callback
+  useEffect(() => {
+    // Set up the logout callback for token expiration
+    apiService.setLogoutCallback(() => {
+      console.log('🔄 [TOKEN] Logout callback triggered due to token expiration');
+      onLogout();
+    });
+
+    // Start periodic token validation
+    tokenService.startTokenValidation();
+
+    // Validate token on component mount
+    const token = localStorage.getItem('auth_token');
+    if (token && !tokenService.validateToken(token)) {
+      console.log('🔄 [TOKEN] Token is invalid on mount, logging out');
+      onLogout();
+    }
+
+    // Cleanup on unmount
+    return () => {
+      tokenService.stopTokenValidation();
+    };
+  }, [onLogout]);
+
+  // Load current session and show notifications
+  useEffect(() => {
+    if (user) {
+      loadCurrentSession();
+      
+      // Add demo notifications
+      setTimeout(() => {
+        addSuccess(
+          'Welcome to Dooura TimeDesk!',
+          isAdmin 
+            ? 'Admin dashboard loaded successfully. You can monitor team performance and manage tasks.'
+            : 'Your time tracking session has started successfully.',
+          {
+            label: isAdmin ? 'View Admin Dashboard' : 'View Dashboard',
+            onClick: () => setCurrentPage(isAdmin ? 'admindashboard' : 'dashboard')
+          }
+        );
+      }, 1000);
+
+      setTimeout(() => {
+        addInfo(
+          'New Feature Available',
+          'Screenshot monitoring is now available in the Screenshots tab.',
+          {
+            label: 'Check it out',
+            onClick: () => setCurrentPage('screenshot')
+          }
+        );
+      }, 3000);
+
+      // Only show break reminder for non-admin users
+      if (!isAdmin) {
+        setTimeout(() => {
+          addWarning(
+            'Break Reminder',
+            'You\'ve been working for 2 hours. Consider taking a break.',
+            {
+              label: 'Take Break',
+              onClick: () => setCurrentPage('dashboard')
+            }
+          );
+        }, 5000);
+      }
+    }
+  }, [user, isAdmin, loadCurrentSession, addSuccess, addInfo, addWarning, setCurrentPage]);
+
+  const handleCreateTask = () => {
+    // This would be handled by the TaskManagement component
+    console.log('Create task clicked');
+  };
+
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'dashboard':
+        return <Dashboard onLogout={onLogout} onCheckOut={onCheckOut} />;
+      case 'admindashboard':
+        return <AdminDashboard />;
+      case 'attendance':
+      case 'checkinout':
+        return <CheckInOutPage />;
+      case 'tasks':
+        return <Tasks />;
+      case 'taskmanagement':
+        return <TaskManagement onViewTask={viewTask} />;
+      case 'taskdetails':
+        return selectedTask ? (
+          <TaskDetailsPage 
+            task={selectedTask} 
+            onEditTask={editTask}
+            onDeleteTask={deleteTask}
+            onBack={goBack}
+          />
+        ) : (
+          <TaskManagement onViewTask={viewTask} />
+        );
+      case 'screenshot':
+        return <Screenshot />;
+      case 'history':
+        return <History onLogout={onLogout} />;
+      default:
+        return isAdmin ? <AdminDashboard /> : <Dashboard onLogout={onLogout} onCheckOut={onCheckOut} />;
+    }
+  };
+
+  return (
+    <div className="flex h-screen overflow-hidden">
+      <AppSidebar 
+        currentPage={currentPage}
+        onPageChange={setCurrentPage}
+        employeeName={displayName}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+      />
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <HeaderContent 
+          currentPage={currentPage}
+          pageTitle={pageTitle}
+          onCreateTask={canCreateTask ? handleCreateTask : undefined}
+          selectedTask={selectedTask}
+          canGoBack={canGoBack}
+          onBack={canGoBack ? goBack : undefined}
+          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          onLogout={onLogout}
+          employeeName={displayName}
+        />
+        <div className="flex-1 overflow-auto p-4 pt-0">
+          <div className="flex flex-col gap-4">
+            {renderPage()}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
