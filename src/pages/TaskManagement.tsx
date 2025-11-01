@@ -266,17 +266,17 @@ const AdminTaskServiceInstance = AdminTaskService;
 const getStatusIcon = (status: AdminTaskStatus) => {
   switch (status) {
     case 'pending':
-      return <Clock className="h-4 w-4 text-yellow-600" />;
+      return <Clock className="h-4 w-4 text-muted-foreground" />;
     case 'in-progress':
-      return <AlertCircle className="h-4 w-4 text-blue-600" />;
+      return <AlertCircle className="h-4 w-4 text-primary" />;
     case 'completed':
-      return <CheckCircle2 className="h-4 w-4 text-green-600" />;
+      return <CheckCircle2 className="h-4 w-4 text-muted-foreground" />;
     case 'on-hold':
-      return <Pause className="h-4 w-4 text-orange-600" />;
+      return <Pause className="h-4 w-4 text-muted-foreground" />;
     case 'cancelled':
-      return <AlertCircle className="h-4 w-4 text-red-600" />;
+      return <AlertCircle className="h-4 w-4 text-destructive" />;
     default:
-      return <Clock className="h-4 w-4 text-gray-600" />;
+      return <Clock className="h-4 w-4 text-muted-foreground" />;
   }
 };
 
@@ -918,66 +918,66 @@ const TaskManagement = forwardRef<TaskManagementRef, TaskManagementProps>(({ onV
     <RoleGuard allowedRoles={['admin']}>
       <div className="space-y-8 p-6">
 
-        {/* Minimalistic Task Summary Cards */}
+        {/* Enhanced Task Summary Cards */}
         {tasks.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <Card className="border shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-4">
+            <Card className="border border-border bg-card hover:shadow-lg transition-all duration-200 hover:scale-105">
+              <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-1">Total Tasks</p>
-                    <p className="text-2xl font-bold text-foreground">{tasks.length}</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">Total Tasks</p>
+                    <p className="text-3xl font-bold text-foreground">{tasks.length}</p>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center shadow-sm">
-                    <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
+                  <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                    <CheckCircle2 className="h-6 w-6 text-muted-foreground" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-4">
+            <Card className="border border-border bg-card hover:shadow-lg transition-all duration-200 hover:scale-105">
+              <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-1">In Progress</p>
-                    <p className="text-2xl font-bold text-foreground">
+                    <p className="text-sm font-medium text-muted-foreground mb-2">In Progress</p>
+                    <p className="text-3xl font-bold text-foreground">
                       {tasks.filter(t => t.status === 'in-progress').length}
                     </p>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center shadow-sm">
-                    <Clock className="h-5 w-5 text-muted-foreground" />
+                  <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                    <Clock className="h-6 w-6 text-muted-foreground" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-4">
+            <Card className="border border-border bg-card hover:shadow-lg transition-all duration-200 hover:scale-105">
+              <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-1">Pending</p>
-                    <p className="text-2xl font-bold text-foreground">
+                    <p className="text-sm font-medium text-muted-foreground mb-2">Pending</p>
+                    <p className="text-3xl font-bold text-foreground">
                       {tasks.filter(t => t.status === 'pending').length}
                     </p>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center shadow-sm">
-                    <Pause className="h-5 w-5 text-muted-foreground" />
+                  <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                    <Pause className="h-6 w-6 text-muted-foreground" />
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-4">
+            <Card className="border border-border bg-card hover:shadow-lg transition-all duration-200 hover:scale-105">
+              <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-1">Completed</p>
-                    <p className="text-2xl font-bold text-foreground">
+                    <p className="text-sm font-medium text-muted-foreground mb-2">Completed</p>
+                    <p className="text-3xl font-bold text-foreground">
                       {tasks.filter(t => t.status === 'completed').length}
                     </p>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center shadow-sm">
-                    <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
+                  <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                    <CheckCircle2 className="h-6 w-6 text-muted-foreground" />
                   </div>
                 </div>
               </CardContent>
@@ -989,7 +989,7 @@ const TaskManagement = forwardRef<TaskManagementRef, TaskManagementProps>(({ onV
 
 
         {/* Professional Tasks Table */}
-        <Card className="border-0 shadow-sm mt-8">
+        <Card className="border border-border bg-card shadow-lg mt-8">
           <CardContent className="p-0 py-4">
             {loading ? (
               <div className="text-center py-12">
@@ -1022,19 +1022,19 @@ const TaskManagement = forwardRef<TaskManagementRef, TaskManagementProps>(({ onV
               <div className="overflow-hidden">
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Task Details</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Priority</TableHead>
-                      <TableHead>Assignee</TableHead>
-                      <TableHead>Created</TableHead>
-                      <TableHead>Due Date</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                    <TableRow className="border-b border-border bg-muted/50">
+                      <TableHead className="font-semibold text-foreground">Task Details</TableHead>
+                      <TableHead className="font-semibold text-foreground">Status</TableHead>
+                      <TableHead className="font-semibold text-foreground">Priority</TableHead>
+                      <TableHead className="font-semibold text-foreground">Assignee</TableHead>
+                      <TableHead className="font-semibold text-foreground">Created</TableHead>
+                      <TableHead className="font-semibold text-foreground">Due Date</TableHead>
+                      <TableHead className="text-right font-semibold text-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {paginatedTasks.map((task) => (
-                      <TableRow key={task.id}>
+                      <TableRow key={task.id} className="border-b border-border hover:bg-muted/30 transition-colors">
                         <TableCell>
                           <div className="space-y-1">
                             <div className="font-semibold text-foreground">

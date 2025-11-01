@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Plus, Menu, Settings, LogOut, ArrowLeft } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { AppSidebar } from '@/components/app-sidebar';
 import { TaskFilters } from '@/components/TaskFilters';
 import { TaskManagementFilters } from '@/components/TaskManagementFilters';
@@ -37,6 +38,7 @@ import CheckInOutPage from '@/pages/CheckInOutPage';
 import EmployeesPage from '@/pages/EmployeesPage';
 import Tasks from '@/pages/Tasks';
 import TaskManagement, { TaskManagementRef } from '@/pages/TaskManagement';
+import ProjectManagement from '@/pages/ProjectManagement';
 import TaskDetailsPage from '@/pages/TaskDetailsPage';
 import Screenshot from '@/pages/Screenshot';
 import History from '@/pages/History';
@@ -245,6 +247,9 @@ function HeaderContent({
               </>
             )}
 
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -432,6 +437,8 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
         return <Tasks />;
       case 'taskmanagement':
         return <TaskManagement ref={taskManagementRef} onViewTask={handleViewTask} />;
+      case 'projectmanagement':
+        return <ProjectManagement />;
       case 'taskdetails':
         return selectedTask ? (
           <TaskDetailsPage 
@@ -467,6 +474,8 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
         return 'Tasks';
       case 'taskmanagement':
         return 'Task Management';
+      case 'projectmanagement':
+        return 'Project Management';
       case 'taskdetails':
         return selectedTask ? `Task: ${selectedTask.title}` : 'Task Details';
       case 'screenshot':

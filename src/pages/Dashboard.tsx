@@ -58,12 +58,12 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
   // No Data Found Component (Static)
   const NoDataAnimation = ({ icon: Icon, message, subMessage }: { icon: any, message: string, subMessage: string }) => (
     <div className="flex flex-col items-center justify-center py-12 px-4">
-      <div className="bg-primary/10 rounded-full p-6">
-        <Icon className="h-12 w-12 text-primary/60" />
+      <div className="bg-slate-100/60 dark:bg-slate-800/40 rounded-xl p-6 border border-slate-200/50 dark:border-slate-700/50">
+        <Icon className="h-10 w-10 text-slate-400 dark:text-slate-500" />
       </div>
-      <div className="mt-6 text-center">
-        <h3 className="text-lg font-semibold text-foreground mb-2">{message}</h3>
-        <p className="text-sm text-muted-foreground">{subMessage}</p>
+      <div className="mt-6 text-center space-y-1">
+        <h3 className="text-base font-semibold text-foreground">{message}</h3>
+        <p className="text-xs text-muted-foreground/70">{subMessage}</p>
       </div>
     </div>
   );
@@ -684,104 +684,100 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
     { 
       type: 'Restroom', 
       icon: Building, 
-      description: 'Quick restroom break',
-      color: 'bg-blue-100 text-blue-700 border-blue-200 hover:bg-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800'
+      description: 'Quick restroom break'
     },
     { 
       type: 'Refreshment', 
       icon: Droplets, 
-      description: 'Get a drink or snack',
-      color: 'bg-green-100 text-green-700 border-green-200 hover:bg-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
+      description: 'Get a drink or snack'
     },
     { 
       type: 'Personal', 
       icon: User, 
-      description: 'Personal time or call',
-      color: 'bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800'
+      description: 'Personal time or call'
     },
     { 
       type: 'Wellness', 
       icon: Heart, 
-      description: 'Stretch or wellness break',
-      color: 'bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800'
+      description: 'Stretch or wellness break'
     }
   ];
 
   return (
-    <div className="min-h-full bg-background p-4 relative">
+    <div className="min-h-full bg-background p-6 relative">
       {(isBreakLoading || isLunchLoading || isCheckoutLoading || isSyncing) && (
         <div className="pointer-events-none fixed inset-x-0 top-0 z-50">
-          <div className="h-1 w-full bg-gradient-to-r from-blue-500 via-purple-500 to-orange-500 animate-[progress_1.2s_linear_infinite]" />
+                  <div className="h-0.5 w-full bg-gradient-to-r from-blue-400/20 via-blue-500/50 to-blue-400/20 animate-[progress_1.2s_linear_infinite]" />
           <div className="mt-2 flex items-center justify-center">
-            <div className="animate-spin h-4 w-4 mr-2 border-2 border-blue-600 border-t-transparent rounded-full" />
+            <div className="animate-spin h-4 w-4 mr-2 border-2 border-blue-500 border-t-transparent rounded-full" />
             <span className="text-xs text-muted-foreground">Processing...</span>
           </div>
           <style>{`@keyframes progress{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}`}</style>
         </div>
       )}
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Quick Stats Row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Working Time Card */}
-          <Card className="border shadow-sm hover:shadow-md transition-all duration-200">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* Working Time Card - Blue */}
+          <Card className="border border-blue-100/50 shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-blue-50/50 to-white backdrop-blur-sm dark:from-blue-950/10 dark:to-card">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">Working Time</p>
-                  <p className="text-2xl font-bold text-foreground">{formatTime(currentDisplayTime)}</p>
-                  <p className="text-xs text-muted-foreground">+12% vs yesterday</p>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Working Time</p>
+                  <p className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{formatTime(currentDisplayTime)}</p>
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">+12% vs yesterday</p>
                 </div>
-                <div className="p-3 bg-muted rounded-lg">
-                  <Activity className="h-5 w-5 text-muted-foreground" />
+                <div className="p-3.5 bg-blue-100/60 dark:bg-blue-900/30 rounded-xl border border-blue-200/50 dark:border-blue-800/30">
+                  <Activity className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
           
-          {/* Tasks Completed Card */}
-          <Card className="border shadow-sm hover:shadow-md transition-all duration-200">
+          {/* Tasks Completed Card - Emerald */}
+          <Card className="border border-emerald-100/50 shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-emerald-50/50 to-white backdrop-blur-sm dark:from-emerald-950/10 dark:to-card">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">Tasks Completed</p>
-                  <p className="text-2xl font-bold text-foreground">8</p>
-                  <p className="text-xs text-muted-foreground">+25% vs yesterday</p>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Tasks Completed</p>
+                  <p className="text-3xl font-semibold text-slate-900 dark:text-slate-50">8</p>
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">+25% vs yesterday</p>
                 </div>
-                <div className="p-3 bg-muted rounded-lg">
-                  <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
+                <div className="p-3.5 bg-emerald-100/60 dark:bg-emerald-900/30 rounded-xl border border-emerald-200/50 dark:border-emerald-800/30">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
           
-          {/* Lunch Time Card */}
-          <Card className="border shadow-sm hover:shadow-md transition-all duration-200">
+          {/* Lunch Time Card - Amber */}
+          <Card className="border border-amber-100/50 shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-amber-50/50 to-white backdrop-blur-sm dark:from-amber-950/10 dark:to-card">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">Lunch Time</p>
-                  <p className="text-2xl font-bold text-foreground">{formatTime(currentSession?.totalLunchTime || 0)}</p>
-                  <p className="text-xs text-muted-foreground">Optimal balance</p>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Lunch Time</p>
+                  <p className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{formatTime(currentSession?.totalLunchTime || 0)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Optimal balance</p>
                 </div>
-                <div className="p-3 bg-muted rounded-lg">
-                  <UtensilsCrossed className="h-5 w-5 text-muted-foreground" />
+                <div className="p-3.5 bg-amber-100/60 dark:bg-amber-900/30 rounded-xl border border-amber-200/50 dark:border-amber-800/30">
+                  <UtensilsCrossed className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                 </div>
               </div>
             </CardContent>
           </Card>
           
-          {/* Break Time Card */}
-          <Card className="border shadow-sm hover:shadow-md transition-all duration-200">
+          {/* Break Time Card - Violet */}
+          <Card className="border border-violet-100/50 shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-violet-50/50 to-white backdrop-blur-sm dark:from-violet-950/10 dark:to-card">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">Break Time</p>
-                  <p className="text-2xl font-bold text-foreground">{formatTime(currentSession?.totalBreakTime || 0)}</p>
-                  <p className="text-xs text-muted-foreground">Optimal balance</p>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Break Time</p>
+                  <p className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{formatTime(currentSession?.totalBreakTime || 0)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Optimal balance</p>
                 </div>
-                <div className="p-3 bg-muted rounded-lg">
-                  <Coffee className="h-5 w-5 text-muted-foreground" />
+                <div className="p-3.5 bg-violet-100/60 dark:bg-violet-900/30 rounded-xl border border-violet-200/50 dark:border-violet-800/30">
+                  <Coffee className="h-5 w-5 text-violet-600 dark:text-violet-400" />
                 </div>
               </div>
             </CardContent>
@@ -794,26 +790,37 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
           {/* Left Column - Session Control */}
           <div className="space-y-6">
             {/* Active Session Card */}
-            <Card className="border shadow-sm hover:shadow-md transition-all duration-200">
-              <CardHeader className="pb-4">
+            <Card className="border border-slate-200/60 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-slate-50/80 to-white dark:from-slate-900/50 dark:to-card backdrop-blur-sm">
+              <CardHeader className="pb-5 border-b border-slate-200/60 dark:border-slate-800">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-semibold flex items-center text-foreground">
-                    <TimerIcon className="h-4 w-4 mr-2 text-muted-foreground" />
+                  <CardTitle className="text-base font-semibold flex items-center text-slate-900 dark:text-slate-50">
+                    <div className="p-2 bg-gradient-to-br from-blue-100 to-blue-50 dark:from-blue-900/40 dark:to-blue-800/20 rounded-lg mr-3 border border-blue-200/50 dark:border-blue-800/30">
+                      <TimerIcon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    </div>
                     Active Session
                   </CardTitle>
-                  <Badge variant={currentState === 'working' ? 'default' : currentState === 'break' ? 'secondary' : 'outline'} className="text-xs">
+                  <Badge 
+                    variant={currentState === 'working' ? 'default' : currentState === 'break' ? 'secondary' : 'outline'} 
+                    className={`text-xs font-medium px-3 py-1 border ${
+                      currentState === 'working' 
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
+                        : currentState === 'break'
+                        ? 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/30'
+                        : 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-800/30'
+                    }`}
+                  >
                     {currentState.charAt(0).toUpperCase() + currentState.slice(1)}
                   </Badge>
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-6">
+              <CardContent className="space-y-7 pt-6">
                 {/* Session Duration */}
-                <div className="text-center">
-                  <div className="text-5xl font-bold mb-2 text-foreground">
+                <div className="text-center py-4">
+                  <div className="text-6xl font-semibold mb-3 text-foreground">
                     {formatTime(currentDisplayTime)}
                   </div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="text-sm text-muted-foreground/80 font-medium">
                     {currentState === 'working' ? 'Started at' : currentState === 'break' ? 'Break started at' : 'Lunch started at'} {currentSession ? sessionService.formatDisplayTimeOnly(currentSession.checkInTime) : '8:00 AM'}
                   </div>
                 </div>
@@ -821,24 +828,24 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
                 {/* Break Type Display */}
                 {currentState === 'break' && selectedBreakType && (
                   <div className="flex items-center justify-center">
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border">
+                    <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/60 dark:border-amber-800/30">
                       {(() => {
                         const IconComponent = getBreakTypeIcon(selectedBreakType);
-                        return <IconComponent className="h-4 w-4 text-muted-foreground" />;
+                        return <IconComponent className="h-4 w-4 text-amber-600 dark:text-amber-400" />;
                       })()}
-                      <span className="text-sm font-medium text-foreground">{selectedBreakType} Break</span>
+                      <span className="text-sm font-medium text-slate-900 dark:text-slate-50">{selectedBreakType} Break</span>
                     </div>
                   </div>
                 )}
 
                 {/* Daily Goal Progress */}
                 <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground font-medium">Daily Goal Progress</span>
                     <span className="font-semibold text-foreground">{Math.round(dailyGoalProgress)}%</span>
                   </div>
-                  <Progress value={dailyGoalProgress} className="h-2" />
-                  <div className="text-xs text-muted-foreground text-center">
+                  <Progress value={dailyGoalProgress} className="h-2.5 bg-muted/50" />
+                  <div className="text-xs text-muted-foreground/70 text-center font-medium">
                     {Math.round(currentWorkingHours)} of 8 hours completed
                   </div>
                 </div>
@@ -851,17 +858,17 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
                   size="sm"
                     disabled={currentState === 'lunch' || isBreakLoading}
                     className={`
-                      h-12 text-sm font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg
+                      h-12 text-sm font-medium transition-all duration-200 border
                       ${currentState === 'break' 
-                        ? 'bg-orange-600 hover:bg-orange-700 text-white border-orange-600' 
+                        ? 'bg-amber-600 hover:bg-amber-700 text-white border-amber-600 shadow-sm' 
                         : currentState === 'lunch'
-                        ? 'opacity-50 cursor-not-allowed border-gray-300 text-gray-400 dark:border-gray-600 dark:text-gray-500'
-                        : 'border-orange-300 text-orange-700 hover:bg-orange-50 dark:text-orange-400 dark:border-orange-600 dark:hover:bg-orange-950'
+                        ? 'opacity-40 cursor-not-allowed border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                        : 'border-amber-200 dark:border-amber-800/30 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 hover:border-amber-300 dark:hover:border-amber-700/50'
                       }
                     `}
                 >
                   {isBreakLoading ? (
-                      <span className="flex items-center"><span className="animate-spin h-4 w-4 mr-2 border-2 border-orange-600 border-t-transparent rounded-full"></span>Processing...</span>
+                      <span className="flex items-center"><span className="animate-spin h-4 w-4 mr-2 border-2 border-current border-t-transparent rounded-full"></span>Processing...</span>
                     ) : (
                       <>
                         <Coffee className="h-4 w-4 mr-2" />
@@ -875,17 +882,17 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
                   size="sm"
                     disabled={currentState === 'break' || isLunchLoading}
                     className={`
-                      h-12 text-sm font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg
+                      h-12 text-sm font-medium transition-all duration-200 border
                       ${currentState === 'lunch' 
-                        ? 'bg-purple-600 hover:bg-purple-700 text-white border-purple-600' 
+                        ? 'bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-sm' 
                         : currentState === 'break'
-                        ? 'opacity-50 cursor-not-allowed border-gray-300 text-gray-400 dark:border-gray-600 dark:text-gray-500'
-                        : 'border-purple-300 text-purple-700 hover:bg-purple-50 dark:text-purple-400 dark:border-purple-600 dark:hover:bg-purple-950'
+                        ? 'opacity-40 cursor-not-allowed border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                        : 'border-violet-200 dark:border-violet-800/30 text-violet-700 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-900/20 hover:border-violet-300 dark:hover:border-violet-700/50'
                       }
                     `}
                 >
                   {isLunchLoading ? (
-                      <span className="flex items-center"><span className="animate-spin h-4 w-4 mr-2 border-2 border-purple-600 border-t-transparent rounded-full"></span>Processing...</span>
+                      <span className="flex items-center"><span className="animate-spin h-4 w-4 mr-2 border-2 border-current border-t-transparent rounded-full"></span>Processing...</span>
                     ) : (
                       <>
                         <UtensilsCrossed className="h-4 w-4 mr-2" />
@@ -901,18 +908,18 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
                   variant="destructive"
                   disabled={currentState === 'break' || currentState === 'lunch' || isCheckoutLoading}
                   className={`
-                    w-full h-12 text-base font-semibold shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl
+                    w-full h-12 text-sm font-semibold transition-all duration-200 border
                     ${currentState === 'break' || currentState === 'lunch'
-                      ? 'opacity-50 cursor-not-allowed bg-gray-400 hover:bg-gray-400 border-gray-400'
-                      : 'bg-red-600 hover:bg-red-700 border-red-600'
+                      ? 'opacity-40 cursor-not-allowed bg-muted border-border/50 text-muted-foreground'
+                      : 'bg-destructive hover:bg-destructive/90 text-destructive-foreground border-destructive shadow-sm'
                     }
                   `}
                 >
                   {isCheckoutLoading ? (
-                    <span className="flex items-center"><span className="animate-spin h-5 w-5 mr-2 border-2 border-white border-t-transparent rounded-full"></span>Checking out...</span>
+                    <span className="flex items-center"><span className="animate-spin h-4 w-4 mr-2 border-2 border-current border-t-transparent rounded-full"></span>Checking out...</span>
                   ) : (
                     <>
-                      <LogOut className={`h-5 w-5 mr-2 ${currentState === 'working' ? 'animate-pulse' : ''}`} />
+                      <LogOut className={`h-4 w-4 mr-2 ${currentState === 'working' ? 'animate-pulse' : ''}`} />
                       Check Out & End Session
                     </>
                   )}
@@ -921,15 +928,17 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
             </Card>
 
             {/* Weekly Performance */}
-            <Card className="shadow-lg flex flex-col">
-              <CardHeader className="items-center pb-0">
-                <CardTitle className="text-lg font-semibold text-foreground flex items-center">
-                  <BarChart3 className="h-5 w-5 mr-2 text-primary" />
+            <Card className="border border-slate-200/60 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col bg-gradient-to-br from-slate-50/80 to-white dark:from-slate-900/50 dark:to-card backdrop-blur-sm">
+              <CardHeader className="items-center pb-4 border-b border-slate-200/60 dark:border-slate-800">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center tracking-tight">
+                  <div className="p-2 bg-gradient-to-br from-emerald-100 to-emerald-50 dark:from-emerald-900/40 dark:to-emerald-800/20 rounded-lg mr-3 border border-emerald-200/50 dark:border-emerald-800/30">
+                    <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  </div>
                   Weekly Performance
                 </CardTitle>
-                <CardDescription>Your productivity and efficiency over the past week</CardDescription>
+                <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">Your productivity and efficiency over the past week</CardDescription>
               </CardHeader>
-              <CardContent className="flex-1 pb-0">
+              <CardContent className="flex-1 pb-0 pt-6">
                 {weeklyPerformanceData && weeklyPerformanceData.length > 0 ? (
                   <ChartContainer
                     config={weeklyPerformanceConfig}
@@ -975,10 +984,10 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
                 )}
               </CardContent>
               {weeklyPerformanceData && weeklyPerformanceData.length > 0 && (
-                <CardContent className="flex-col gap-2 text-sm">
+                <CardContent className="flex-col gap-2 text-sm pt-4 border-t border-border/50">
                   <div className="flex items-center gap-2 leading-none font-medium text-foreground">
-                    <TrendingUp className="h-4 w-4 text-green-500" />
-                    Avg Productivity: 75% • Avg Efficiency: 69%
+                    <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Avg Productivity: 75% • Avg Efficiency: 69%</span>
                   </div>
                 </CardContent>
               )}
@@ -988,32 +997,34 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
           {/* Right Column - Activity & Tasks */}
           <div className="space-y-6">
             {/* Activity Feed */}
-            <Card className="shadow-lg">
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-foreground flex items-center">
-                  <Clock className="h-5 w-5 mr-2 text-muted-foreground" />
+            <Card className="border border-slate-200/60 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-slate-50/80 to-white dark:from-slate-900/50 dark:to-card backdrop-blur-sm">
+              <CardHeader className="border-b border-slate-200/60 dark:border-slate-800 pb-4">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center tracking-tight">
+                  <div className="p-2 bg-gradient-to-br from-blue-100 to-blue-50 dark:from-blue-900/40 dark:to-blue-800/20 rounded-lg mr-3 border border-blue-200/50 dark:border-blue-800/30">
+                    <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  </div>
                   Activity Feed
                 </CardTitle>
-                <CardDescription>Recent activities and milestones</CardDescription>
+                <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">Recent activities and milestones</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 {activityFeed && activityFeed.length > 0 ? (
                   <ScrollArea className="h-[300px]">
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {activityFeed.map((activity, index) => (
-                        <div key={index} className="flex items-start space-x-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                          <div className={`p-1 rounded-full ${
-                            activity.type === 'completed' ? 'bg-green-100 dark:bg-green-900/20' :
-                            activity.type === 'break' ? 'bg-orange-100 dark:bg-orange-900/20' : 'bg-blue-100 dark:bg-blue-900/20'
+                        <div key={index} className="flex items-start space-x-3 p-3 rounded-lg hover:bg-muted/30 transition-colors border border-transparent hover:border-border/30">
+                          <div className={`p-2 rounded-lg ${
+                            activity.type === 'completed' ? 'bg-emerald-100/60 dark:bg-emerald-900/30 border border-emerald-200/50 dark:border-emerald-800/30' :
+                            activity.type === 'break' ? 'bg-amber-100/60 dark:bg-amber-900/30 border border-amber-200/50 dark:border-amber-800/30' : 'bg-blue-100/60 dark:bg-blue-900/30 border border-blue-200/50 dark:border-blue-800/30'
                           }`}>
-                            <activity.icon className={`h-3 w-3 ${
-                              activity.type === 'completed' ? 'text-green-600 dark:text-green-400' :
-                              activity.type === 'break' ? 'text-orange-600 dark:text-orange-400' : 'text-blue-600 dark:text-blue-400'
+                            <activity.icon className={`h-3.5 w-3.5 ${
+                              activity.type === 'completed' ? 'text-emerald-600 dark:text-emerald-400' :
+                              activity.type === 'break' ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'
                             }`} />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-foreground">{activity.action}</p>
-                            <p className="text-xs text-muted-foreground">{activity.time}</p>
+                            <p className="text-xs text-muted-foreground/70 mt-0.5">{activity.time}</p>
                           </div>
                         </div>
                       ))}
@@ -1032,37 +1043,39 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
             </Card>
 
             {/* Task Status Overview */}
-            <Card className="shadow-lg">
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold text-foreground flex items-center">
-                  <Award className="h-5 w-5 mr-2 text-primary" />
+            <Card className="border border-slate-200/60 dark:border-slate-800 shadow-sm hover:shadow-md transition-all duration-300 bg-gradient-to-br from-slate-50/80 to-white dark:from-slate-900/50 dark:to-card backdrop-blur-sm">
+              <CardHeader className="border-b border-slate-200/60 dark:border-slate-800 pb-4">
+                <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-50 flex items-center tracking-tight">
+                  <div className="p-2 bg-gradient-to-br from-violet-100 to-violet-50 dark:from-violet-900/40 dark:to-violet-800/20 rounded-lg mr-3 border border-violet-200/50 dark:border-violet-800/30">
+                    <Award className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                  </div>
                   Task Status Overview
                 </CardTitle>
-                <CardDescription>Your current task distribution</CardDescription>
+                <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">Your current task distribution</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-6">
                 {taskStatus && taskStatus.length > 0 ? (
-                  <div className="space-y-4">
+                  <div className="space-y-5">
                     {taskStatus.map((task, index) => (
-                      <div key={index} className="space-y-2">
+                      <div key={index} className="space-y-2.5">
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-semibold text-foreground">{task.status}</span>
-                          <span className={`text-sm font-bold text-${task.color}-600 dark:text-${task.color}-400`}>{task.count}</span>
+                          <span className={`text-sm font-bold text-violet-600 dark:text-violet-400`}>{task.count}</span>
                         </div>
-                        <div className="w-full bg-muted rounded-full h-2">
+                        <div className="w-full bg-slate-200/50 dark:bg-slate-700/50 rounded-full h-2.5 overflow-hidden">
                           <div 
-                            className={`bg-${task.color}-500 h-2 rounded-full transition-all duration-300`}
+                            className="bg-gradient-to-r from-violet-500 to-violet-600 dark:from-violet-500 dark:to-violet-600 h-2.5 rounded-full transition-all duration-300"
                             style={{ width: `${task.progress}%` }}
                           />
                         </div>
                       </div>
                     ))}
                     
-                    <Separator />
+                    <Separator className="my-4" />
                     
-                    <div className="text-center">
-                      <div className="text-3xl font-bold text-foreground leading-tight">{totalTasks}</div>
-                      <div className="text-sm text-muted-foreground font-medium">Total Tasks</div>
+                    <div className="text-center py-2">
+                      <div className="text-3xl font-semibold text-foreground leading-tight tracking-tight">{totalTasks}</div>
+                      <div className="text-xs text-muted-foreground/70 font-medium mt-1 uppercase tracking-wider">Total Tasks</div>
                     </div>
                   </div>
                 ) : (
@@ -1081,13 +1094,15 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
 
       {/* Break Type Selection Dialog */}
       <Dialog open={showBreakTypeDialog} onOpenChange={setShowBreakTypeDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md border-border/50">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Coffee className="h-5 w-5 text-orange-600" />
+            <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+              <div className="p-2 bg-gradient-to-br from-amber-100 to-amber-50 dark:from-amber-900/40 dark:to-amber-800/20 rounded-lg border border-amber-200/50 dark:border-amber-800/30">
+                <Coffee className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              </div>
               Select Break Type
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-xs text-muted-foreground/70">
               Choose the type of break you're taking to help track your time more accurately.
             </DialogDescription>
           </DialogHeader>
@@ -1096,22 +1111,24 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
               <Button
                 key={index}
                 variant="outline"
-                className={`h-auto p-4 flex flex-col items-center gap-2 border-2 transition-all duration-200 hover:scale-105 ${option.color}`}
+                className="h-auto p-4 flex flex-col items-center gap-2.5 border border-slate-200 dark:border-slate-700 transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:border-amber-300 dark:hover:border-amber-700/50 bg-white dark:bg-slate-900/50"
                 onClick={() => handleBreakTypeSelection(option.type)}
               >
-                <option.icon className="h-6 w-6" />
+                <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200/50 dark:border-amber-800/30">
+                  <option.icon className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                </div>
                 <div className="text-center">
-                  <div className="font-semibold text-sm">{option.type}</div>
-                  <div className="text-xs opacity-75">{option.description}</div>
-          </div>
+                  <div className="font-semibold text-sm text-foreground">{option.type}</div>
+                  <div className="text-xs text-muted-foreground/70 mt-0.5">{option.description}</div>
+                </div>
               </Button>
             ))}
         </div>
-          <div className="flex justify-end">
+          <div className="flex justify-end pt-2 border-t border-border/50">
             <Button 
               variant="ghost" 
               onClick={() => setShowBreakTypeDialog(false)}
-              className="text-muted-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
               Cancel
             </Button>
@@ -1121,14 +1138,14 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
 
       {/* Checkout Confirmation Dialog */}
       <AlertDialog open={showCheckoutDialog} onOpenChange={setShowCheckoutDialog}>
-        <AlertDialogContent>
+        <AlertDialogContent className="border-border/50">
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Checkout</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-base font-semibold">Confirm Checkout</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-muted-foreground/80">
               Are you sure you want to check out and end your work session? This action cannot be undone.
               <br />
               <br />
-              <strong>Current Session Details:</strong>
+              <strong className="text-foreground font-semibold">Current Session Details:</strong>
               <br />
               • Total Working Time: {sessionService.formatDisplayTime(currentDisplayTime)}
               {currentSession && (
@@ -1139,14 +1156,14 @@ export default function Dashboard({ onLogout, onCheckOut }: DashboardProps) {
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel className="border-border/50">Cancel</AlertDialogCancel>
             <AlertDialogAction 
               onClick={() => {
                 setShowCheckoutDialog(false);
                 handleCheckOut();
               }}
-              className="bg-red-600 text-white hover:bg-red-700"
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground border-destructive"
             >
               Yes, Check Out
             </AlertDialogAction>

@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, shell, desktopCapturer, powerSaveBlocker, T
 const { join } = require('path');
 const { writeFile, mkdirSync, existsSync } = require('fs');
 const { promisify } = require('util');
+const { spawn, exec } = require('child_process');
 
 const writeFileAsync = promisify(writeFile);
 
@@ -21,6 +22,7 @@ let isCheckedIn: boolean = false; // Track check-in/check-out state
 let sleepBlockerId: number | null = null;
 let tray: typeof Tray.prototype | null = null;
 let keepDisplayOn = false;
+let activityMonitorProcess: any = null; // Track the activity monitor process
 
 // Load window state
 function loadWindowState() {
@@ -428,6 +430,216 @@ function startAutoCapture() {
   }, 2 * 60 * 1000); // 2 minutes
 }
 
+// Get path to activity monitor executable
+function getActivityMonitorPath(): string {
+  const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
+  
+  if (isDev) {
+    // Development: Use project root
+    return join(__dirname, '../../extra_resource/Dooura_Activity_Monitor.exe');
+  } else {
+    // Production: electron-builder places extraResources in resources/ directory
+    // Try multiple possible locations
+    const appPath = app.getAppPath();
+    const resourcesPath = (process as any).resourcesPath || app.getAppPath();
+    const possiblePaths = [
+      // Standard electron-builder location: resources/extra_resource/
+      join(resourcesPath, 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+      // Alternative: resources/extraResources/extra_resource/
+      join(resourcesPath, 'extraResources', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+      // Another alternative: relative to app path
+      join(appPath, '..', 'resources', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+      // Another alternative: relative to app path (extraResources subfolder)
+      join(appPath, '..', 'resources', 'extraResources', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+      // Fallback: same directory as app
+      join(appPath, '..', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+    ];
+    
+    // Return first path (will check existence in startActivityMonitor)
+    return possiblePaths[0];
+  }
+}
+
+// Start the activity monitor process
+function startActivityMonitor() {
+  try {
+    const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
+    let exePath = getActivityMonitorPath();
+    
+    console.log('🚀 [ACTIVITY MONITOR] Environment:', isDev ? 'Development' : 'Production');
+    console.log('🚀 [ACTIVITY MONITOR] App path:', app.getAppPath());
+    const resourcesPath = (process as any).resourcesPath || app.getAppPath();
+    console.log('🚀 [ACTIVITY MONITOR] Resources path:', resourcesPath);
+    console.log('🚀 [ACTIVITY MONITOR] Initial path:', exePath);
+    
+    // Check if file exists
+    if (!existsSync(exePath)) {
+      console.log('⚠️ [ACTIVITY MONITOR] Executable not found at initial path, trying alternatives...');
+      
+      // Build list of all possible paths
+      const allPaths: string[] = [];
+      
+      if (isDev) {
+        // Development paths
+        allPaths.push(
+          join(__dirname, '../../extra_resource/Dooura_Activity_Monitor.exe'),
+          join(__dirname, '../extra_resource/Dooura_Activity_Monitor.exe'),
+          join(__dirname, '../../../extra_resource/Dooura_Activity_Monitor.exe'),
+        );
+      } else {
+        // Production paths - electron-builder places extraResources in resources/
+        const appPath = app.getAppPath();
+        const resourcesPath = (process as any).resourcesPath || app.getAppPath();
+        allPaths.push(
+          // Standard electron-builder location
+          join(resourcesPath, 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+          // Alternative structures
+          join(resourcesPath, 'extraResources', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+          join(appPath, '..', 'resources', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+          join(appPath, '..', 'resources', 'extraResources', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+          join(appPath, '..', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+          // If app is in asar, try unpacked location
+          join(appPath.replace('app.asar', 'app.asar.unpacked'), 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+          // Try relative to executable location
+          join(process.execPath, '..', 'resources', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+          join(process.execPath, '..', 'extra_resource', 'Dooura_Activity_Monitor.exe'),
+        );
+      }
+      
+      // Try each path
+      let found = false;
+      for (const testPath of allPaths) {
+        console.log('🔍 [ACTIVITY MONITOR] Checking:', testPath);
+        if (existsSync(testPath)) {
+          console.log('✅ [ACTIVITY MONITOR] Found executable at:', testPath);
+          exePath = testPath;
+          found = true;
+          break;
+        }
+      }
+      
+      if (!found) {
+        console.error('❌ [ACTIVITY MONITOR] Could not find executable in any expected location');
+        console.error('❌ [ACTIVITY MONITOR] Searched paths:');
+        allPaths.forEach((p, i) => {
+          console.error(`   ${i + 1}. ${p}`);
+        });
+        return false;
+      }
+    } else {
+      console.log('✅ [ACTIVITY MONITOR] Found executable at initial path');
+    }
+    
+    return startActivityMonitorWithPath(exePath);
+  } catch (error) {
+    console.error('❌ [ACTIVITY MONITOR] Failed to start:', error);
+    return false;
+  }
+}
+
+function startActivityMonitorWithPath(exePath: string): boolean {
+  try {
+    // Check if process is already running
+    if (activityMonitorProcess && !activityMonitorProcess.killed) {
+      console.log('⚠️ [ACTIVITY MONITOR] Process already running');
+      return true;
+    }
+    
+    // Start the process
+    console.log('🚀 [ACTIVITY MONITOR] Launching:', exePath);
+    activityMonitorProcess = spawn(exePath, [], {
+      detached: false,
+      stdio: 'ignore',
+      cwd: require('path').dirname(exePath)
+    });
+    
+    activityMonitorProcess.on('error', (error: Error) => {
+      console.error('❌ [ACTIVITY MONITOR] Process error:', error);
+      activityMonitorProcess = null;
+    });
+    
+    activityMonitorProcess.on('exit', (code: number, signal: string) => {
+      console.log(`ℹ️ [ACTIVITY MONITOR] Process exited with code ${code}, signal ${signal}`);
+      activityMonitorProcess = null;
+    });
+    
+    // Give it a moment to start
+    setTimeout(() => {
+      if (activityMonitorProcess && !activityMonitorProcess.killed) {
+        console.log('✅ [ACTIVITY MONITOR] Process started successfully (PID:', activityMonitorProcess.pid, ')');
+      }
+    }, 1000);
+    
+    return true;
+  } catch (error) {
+    console.error('❌ [ACTIVITY MONITOR] Failed to spawn process:', error);
+    activityMonitorProcess = null;
+    return false;
+  }
+}
+
+// Stop the activity monitor process
+function stopActivityMonitor() {
+  try {
+    if (activityMonitorProcess && !activityMonitorProcess.killed) {
+      console.log('🛑 [ACTIVITY MONITOR] Stopping process (PID:', activityMonitorProcess.pid, ')');
+      
+      // Try graceful shutdown first
+      if (process.platform === 'win32') {
+        // On Windows, try taskkill first (graceful)
+        exec(`taskkill /PID ${activityMonitorProcess.pid} /T`, (error) => {
+          if (error) {
+            // If graceful fails, force kill
+            console.log('⚠️ [ACTIVITY MONITOR] Graceful shutdown failed, forcing kill...');
+            try {
+              activityMonitorProcess.kill('SIGKILL');
+            } catch (e) {
+              console.error('❌ [ACTIVITY MONITOR] Failed to kill process:', e);
+            }
+          } else {
+            console.log('✅ [ACTIVITY MONITOR] Process stopped gracefully');
+          }
+          activityMonitorProcess = null;
+        });
+      } else {
+        // On other platforms, try SIGTERM first, then SIGKILL
+        activityMonitorProcess.kill('SIGTERM');
+        setTimeout(() => {
+          if (activityMonitorProcess && !activityMonitorProcess.killed) {
+            console.log('⚠️ [ACTIVITY MONITOR] Process did not stop, forcing kill...');
+            activityMonitorProcess.kill('SIGKILL');
+          }
+          activityMonitorProcess = null;
+        }, 3000);
+      }
+    } else {
+      // Fallback: Try to kill by process name if we lost track of the process
+      console.log('ℹ️ [ACTIVITY MONITOR] Process reference lost, trying to kill by name...');
+      if (process.platform === 'win32') {
+        exec('taskkill /IM "Dooura_Activity_Monitor.exe" /F', (error) => {
+          if (error) {
+            console.log('ℹ️ [ACTIVITY MONITOR] No running process found (or already stopped)');
+          } else {
+            console.log('✅ [ACTIVITY MONITOR] Process stopped by name');
+          }
+        });
+      } else {
+        exec('pkill -f "Dooura_Activity_Monitor"', (error) => {
+          if (error) {
+            console.log('ℹ️ [ACTIVITY MONITOR] No running process found (or already stopped)');
+          } else {
+            console.log('✅ [ACTIVITY MONITOR] Process stopped by name');
+          }
+        });
+      }
+      activityMonitorProcess = null;
+    }
+  } catch (error) {
+    console.error('❌ [ACTIVITY MONITOR] Error stopping process:', error);
+    activityMonitorProcess = null;
+  }
+}
+
 // Setup auto-start
 function setupAutoStart() {
   try {
@@ -471,36 +683,87 @@ function createMainWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      devTools: false, // Disable dev tools for production
+      devTools: true, // Enable dev tools for testing
       preload: preloadPath,
     },
   });
 
   // Load the React app
-  if (process.env.NODE_ENV === 'development') {
-    mainWindow.loadURL('http://localhost:3000');
+  const isDev = !app.isPackaged;
+  
+  if (isDev) {
+    // Clear ALL cache and storage in development for hot reload
+    mainWindow.webContents.session.clearCache();
+    mainWindow.webContents.session.clearStorageData();
+    
+    // Disable HTTP cache completely for development
+    mainWindow.webContents.session.webRequest.onBeforeRequest((details, callback) => {
+      callback({});
+    });
+    
+    // Add cache busting query parameter - force fresh load
+    const devUrl = 'http://localhost:3000?_=' + Date.now();
+    console.log('🔗 Loading dev server (cache cleared):', devUrl);
+    mainWindow.loadURL(devUrl);
+    
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'));
   }
   
-  // DevTools disabled for production - users cannot access developer tools
-  
-  // Prevent users from opening DevTools via keyboard shortcuts
-  mainWindow.webContents.on('before-input-event', (event, input) => {
-    // Block F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
-    if (
-      input.key === 'F12' ||
-      (input.control && input.shift && input.key === 'I') ||
-      (input.control && input.shift && input.key === 'J') ||
-      (input.control && input.shift && input.key === 'C')
-    ) {
-      event.preventDefault();
-    }
-  });
+  // DevTools enabled for testing - can be accessed via F12, Ctrl+Shift+I, etc.
 
   mainWindow.once('ready-to-show', () => {
     mainWindow?.show();
+    
+    // Open DevTools automatically for testing (when not packaged)
+    if (isDev) {
+      setTimeout(() => {
+        mainWindow?.webContents.openDevTools();
+        console.log('✅ DevTools opened for testing');
+      }, 500);
+    }
   });
+  
+  // Also open DevTools when DOM is ready
+  mainWindow.webContents.once('dom-ready', () => {
+    if (isDev) {
+      setTimeout(() => {
+        mainWindow?.webContents.openDevTools();
+        console.log('✅ DevTools opened (DOM ready)');
+      }, 300);
+    }
+  });
+
+  // Enable hot reload in development
+  if (isDev) {
+    // Force reload on navigation to ensure fresh content
+    mainWindow.webContents.on('did-navigate', () => {
+      console.log('🔄 Navigation detected, ensuring fresh content');
+    });
+
+    // Reload on load failure
+    mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+      if (validatedURL && validatedURL.includes('localhost:3000')) {
+        console.log('🔄 Reloading window due to load failure...', errorDescription);
+        setTimeout(() => {
+          const reloadUrl = 'http://localhost:3000?t=' + Date.now();
+          mainWindow?.loadURL(reloadUrl);
+        }, 1000);
+      }
+    });
+
+    // Keyboard shortcut for manual reload with cache clear
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      if ((input.control || input.meta) && input.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        console.log('🔄 Manual reload with cache clear triggered');
+        mainWindow.webContents.session.clearCache();
+        mainWindow.webContents.session.clearStorageData();
+        const reloadUrl = 'http://localhost:3000?_=' + Date.now();
+        mainWindow?.loadURL(reloadUrl);
+      }
+    });
+  }
 
   // Prevent window close when user is checked in
   mainWindow.on('close', (event: any) => {
@@ -947,6 +1210,9 @@ app.whenReady().then(async () => {
   createTray();
   setupAutoStart();
   
+  // Start activity monitor process
+  startActivityMonitor();
+  
   // Start automatic screenshot capture
   startAutoCapture();
   ensureSleepBlocked();
@@ -972,4 +1238,7 @@ app.on('before-quit', async () => {
     clearInterval(screenshotInterval);
   }
   stopSleepBlocking();
+  
+  // Stop activity monitor process
+  stopActivityMonitor();
 });

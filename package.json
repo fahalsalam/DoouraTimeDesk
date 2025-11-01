@@ -9,6 +9,7 @@
     "dev:renderer": "vite",
     "dev:main": "tsc src/main/index.ts --outDir dist/main --target es2020 --module commonjs --skipLibCheck --watch",
     "electron": "electron .",
+    "electron:dev": "electron .",
     "start": "npm run build && electron .",
     "build": "npm run build:renderer && npm run build:main && npm run build:preload",
     "build:renderer": "vite build",
@@ -41,6 +42,7 @@
     "@vitejs/plugin-react": "^4.2.0",
     "autoprefixer": "^10.4.16",
     "concurrently": "^8.2.2",
+    "cross-env": "^10.1.0",
     "electron": "^38.1.0",
     "electron-builder": "^24.9.1",
     "eslint": "^8.54.0",
@@ -114,6 +116,10 @@
       {
         "from": "assets",
         "to": "assets"
+      },
+      {
+        "from": "extra_resource",
+        "to": "extra_resource"
       }
     ],
     "win": {

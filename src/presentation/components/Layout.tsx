@@ -28,6 +28,7 @@ import AdminDashboard from '@/pages/AdminDashboard';
 import CheckInOutPage from '@/pages/CheckInOutPage';
 import Tasks from '@/pages/Tasks';
 import TaskManagement, { TaskManagementRef } from '@/pages/TaskManagement';
+import ProjectManagement from '@/pages/ProjectManagement';
 import TaskDetailsPage from '@/pages/TaskDetailsPage';
 import Screenshot from '@/pages/Screenshot';
 import History from '@/pages/History';
@@ -340,6 +341,8 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
         return <Tasks />;
       case 'taskmanagement':
         return <TaskManagement onViewTask={viewTask} />;
+      case 'projectmanagement':
+        return <ProjectManagement />;
       case 'taskdetails':
         return selectedTask ? (
           <TaskDetailsPage 

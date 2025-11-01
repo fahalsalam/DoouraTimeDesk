@@ -25,6 +25,8 @@ export function useNavigation() {
         return 'Tasks';
       case 'taskmanagement':
         return 'Task Management';
+    case 'projectmanagement':
+      return 'Project Management';
       case 'taskdetails':
         return selectedTask ? `Task: ${selectedTask.title}` : 'Task Details';
       case 'screenshot':

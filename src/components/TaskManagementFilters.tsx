@@ -46,22 +46,22 @@ export function TaskManagementFilters({
   loading = false,
 }: TaskManagementFiltersProps) {
   return (
-    <div className="flex items-center gap-4 bg-gradient-to-r from-blue-50/50 to-indigo-50/50 rounded-lg px-6 py-3 border border-blue-200/50 w-full max-w-4xl">
+    <div className="flex items-center gap-4 bg-card rounded-lg px-6 py-3 border border-border w-full max-w-4xl">
       {/* Search Input with Clear Icon */}
       <div className="relative flex-1 min-w-0">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-blue-600" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search tasks..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-10 pr-10 w-full h-9 border border-blue-200/60 bg-white/80 focus:bg-white focus:border-blue-400"
+          className="pl-10 pr-10 w-full h-9"
         />
         {searchTerm && (
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onSearchChange('')}
-            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-white/90"
+            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0"
           >
             <X className="h-3 w-3" />
           </Button>
@@ -69,12 +69,12 @@ export function TaskManagementFilters({
       </div>
 
       {/* Separator */}
-      <div className="h-6 w-px bg-blue-300/50 flex-shrink-0" />
+      <div className="h-6 w-px bg-border flex-shrink-0" />
 
       {/* Status Filter with Clear Icon */}
       <div className="flex-shrink-0 w-40 relative">
         <Select value={filterStatus} onValueChange={onStatusChange}>
-          <SelectTrigger className="w-full h-9 border border-green-200/60 bg-white/80 focus:bg-white focus:border-green-400 pr-8">
+          <SelectTrigger className="w-full h-9 pr-8">
             <SelectValue placeholder="All Status" />
           </SelectTrigger>
           <SelectContent>
@@ -92,7 +92,7 @@ export function TaskManagementFilters({
             variant="ghost"
             size="sm"
             onClick={() => onStatusChange('all')}
-            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-white/90"
+            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0"
           >
             <X className="h-3 w-3" />
           </Button>
@@ -102,7 +102,7 @@ export function TaskManagementFilters({
       {/* Priority Filter with Clear Icon */}
       <div className="flex-shrink-0 w-40 relative">
         <Select value={filterPriority} onValueChange={onPriorityChange}>
-          <SelectTrigger className="w-full h-9 border border-orange-200/60 bg-white/80 focus:bg-white focus:border-orange-400 pr-8">
+          <SelectTrigger className="w-full h-9 pr-8">
             <SelectValue placeholder="All Priority" />
           </SelectTrigger>
           <SelectContent>
@@ -118,7 +118,7 @@ export function TaskManagementFilters({
             variant="ghost"
             size="sm"
             onClick={() => onPriorityChange('all')}
-            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-white/90"
+            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0"
           >
             <X className="h-3 w-3" />
           </Button>
@@ -131,7 +131,7 @@ export function TaskManagementFilters({
           value={filterUser?.toString() || 'all'} 
           onValueChange={(value) => onUserChange(value === 'all' ? 'all' : value === 'unassigned' ? 'unassigned' : parseInt(value))}
         >
-          <SelectTrigger className="w-full h-9 border border-purple-200/60 bg-white/80 focus:bg-white focus:border-purple-400 pr-8">
+          <SelectTrigger className="w-full h-9 pr-8">
             <SelectValue placeholder="All Users" />
           </SelectTrigger>
           <SelectContent>
@@ -153,7 +153,7 @@ export function TaskManagementFilters({
             variant="ghost"
             size="sm"
             onClick={() => onUserChange('all')}
-            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-white/90"
+            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0"
           >
             <X className="h-3 w-3" />
           </Button>

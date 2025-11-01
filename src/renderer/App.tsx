@@ -5,6 +5,7 @@ import Layout from '@/components/Layout';
 import { apiService } from '@/services/api';
 import { sessionService } from '@/services/sessionService';
 import { Toaster } from '@/components/ui/toaster';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 
 type AppState = 'login' | 'checkin' | 'main';
 
@@ -130,25 +131,27 @@ function App() {
   }
 
   return (
-    <div className="App">
-      {currentState === 'login' && (
-        <Login onLoginSuccess={handleLoginSuccess} />
-      )}
-      
-      {currentState === 'checkin' && (
-        <CheckIn 
-          onCheckIn={handleCheckIn} 
-          onLogout={handleLogout}
-        />
-      )}
-      
-      {currentState === 'main' && (
-        <Layout onLogout={handleLogout} onCheckOut={handleCheckOut} />
-      )}
-      
-      {/* Toast notifications */}
-      <Toaster />
-    </div>
+    <ThemeProvider>
+      <div className="App">
+        {currentState === 'login' && (
+          <Login onLoginSuccess={handleLoginSuccess} />
+        )}
+        
+        {currentState === 'checkin' && (
+          <CheckIn 
+            onCheckIn={handleCheckIn} 
+            onLogout={handleLogout}
+          />
+        )}
+        
+        {currentState === 'main' && (
+          <Layout onLogout={handleLogout} onCheckOut={handleCheckOut} />
+        )}
+        
+        {/* Toast notifications */}
+        <Toaster />
+      </div>
+    </ThemeProvider>
   );
 }
 

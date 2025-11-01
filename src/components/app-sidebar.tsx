@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ChevronLeft,
   X,
+  Kanban,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -70,14 +71,23 @@ export function AppSidebar({
             iconColor: "text-blue-500",
         },
       ]),
-      // Admin-only Task Management menu item
+      // Tasks - available for both admin and employees
+    ...[
+      {
+        title: isAdmin ? "Task Management" : "Tasks",
+        href: isAdmin ? "taskmanagement" : "tasks",
+        icon: CheckSquare,
+        iconColor: "text-purple-500",
+      },
+    ],
+      // Admin-only Project Management menu item
     ...(isAdmin
       ? [
           {
-        title: "Task Management",
-            href: "taskmanagement",
-            icon: Command,
-            iconColor: "text-purple-500",
+            title: "Project Management",
+            href: "projectmanagement",
+            icon: Kanban,
+            iconColor: "text-teal-500",
           },
         ]
       : []),
