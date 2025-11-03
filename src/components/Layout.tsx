@@ -5,10 +5,12 @@ import { AppSidebar } from '@/components/app-sidebar';
 import { TaskFilters } from '@/components/TaskFilters';
 import { TaskManagementFilters } from '@/components/TaskManagementFilters';
 import { AttendanceFilters } from '@/components/AttendanceFilters';
+import { ProjectFilters } from '@/components/ProjectFilters';
 import { TaskFilterProvider, useTaskFilters } from '@/contexts/TaskFilterContext';
 import { TaskManagementFilterProvider, useTaskManagementFilters } from '@/contexts/TaskManagementFilterContext';
 import { AttendanceFilterProvider, useAttendanceFilters } from '@/contexts/AttendanceFilterContext';
 import { EmployeeFilterProvider, useEmployeeFilters } from '@/contexts/EmployeeFilterContext';
+import { ProjectFilterProvider, useProjectFilters } from '@/contexts/ProjectFilterContext';
 import { EmployeeFilters } from '@/components/EmployeeFilters';
 import { UsersProvider, useUsers } from '@/contexts/UsersContext';
 import { AdminTaskStatus, AdminTaskPriority } from '@/types/adminTask';
@@ -39,6 +41,7 @@ import EmployeesPage from '@/pages/EmployeesPage';
 import Tasks from '@/pages/Tasks';
 import TaskManagement, { TaskManagementRef } from '@/pages/TaskManagement';
 import ProjectManagement from '@/pages/ProjectManagement';
+import CreateProject from '@/pages/CreateProject';
 import TaskDetailsPage from '@/pages/TaskDetailsPage';
 import Screenshot from '@/pages/Screenshot';
 import History from '@/pages/History';
@@ -66,7 +69,8 @@ function HeaderContent({
   onBack,
   onToggleSidebar,
   onLogout,
-  employeeName
+  employeeName,
+  onPageChange
 }: {
   currentPage: string;
   getPageTitle: () => string;
@@ -76,12 +80,14 @@ function HeaderContent({
   onToggleSidebar: () => void;
   onLogout: () => void;
   employeeName: string;
+  onPageChange: (page: string) => void;
 }) {
   const { users, loading } = useUsers();
   const taskFilters = useTaskFilters();
   const taskManagementFilters = useTaskManagementFilters();
   const attendanceFilters = useAttendanceFilters();
   const employeeFilters = useEmployeeFilters();
+  const projectFilters = useProjectFilters();
   const userProfile = sessionService.getUserProfile();
   const userRole = userProfile?.role || 'Employee';
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
@@ -217,6 +223,20 @@ function HeaderContent({
               </>
             )}
 
+            {currentPage === 'projectmanagement' && (
+              <>
+                <div className="hidden md:flex items-center space-x-2">
+                  <ProjectFilters
+                    searchTerm={projectFilters.searchTerm}
+                    onSearchChange={projectFilters.setSearchTerm}
+                    filterStatus={projectFilters.filterStatus}
+                    onStatusChange={projectFilters.setFilterStatus}
+                  />
+                </div>
+                <Separator orientation="vertical" className="h-6 hidden md:block" />
+              </>
+            )}
+
             {/* Action Buttons */}
             {currentPage === 'taskmanagement' && onCreateTask && (
               <>
@@ -242,6 +262,21 @@ function HeaderContent({
                 >
                   <Plus className="h-4 w-4" />
                   <span>Add Employee</span>
+                </Button>
+                <Separator orientation="vertical" className="h-6 hidden md:block" />
+              </>
+            )}
+
+            {currentPage === 'projectmanagement' && (
+              <>
+                <Button 
+                  onClick={() => {
+                    onPageChange('createproject');
+                  }}
+                  className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-2 shadow-md hover:shadow-lg transition-all duration-200"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>New Project</span>
                 </Button>
                 <Separator orientation="vertical" className="h-6 hidden md:block" />
               </>
@@ -439,6 +474,8 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
         return <TaskManagement ref={taskManagementRef} onViewTask={handleViewTask} />;
       case 'projectmanagement':
         return <ProjectManagement />;
+      case 'createproject':
+        return <CreateProject onBack={() => setCurrentPage('projectmanagement')} />;
       case 'taskdetails':
         return selectedTask ? (
           <TaskDetailsPage 
@@ -476,6 +513,8 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
         return 'Task Management';
       case 'projectmanagement':
         return 'Project Management';
+      case 'createproject':
+        return 'Create New Project';
       case 'taskdetails':
         return selectedTask ? `Task: ${selectedTask.title}` : 'Task Details';
       case 'screenshot':
@@ -492,7 +531,8 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
       <TaskManagementFilterProvider>
         <AttendanceFilterProvider>
           <EmployeeFilterProvider>
-            <UsersProvider>
+            <ProjectFilterProvider>
+              <UsersProvider>
               <div className="flex h-screen overflow-hidden">
                 <AppSidebar 
                   currentPage={currentPage}
@@ -511,6 +551,7 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
                     onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
                     onLogout={onLogout}
                     employeeName={employeeName}
+                    onPageChange={handlePageChange}
                   />
                   <div className="flex-1 overflow-auto p-4">
                     <div className="flex flex-col gap-4">
@@ -519,7 +560,8 @@ export default function Layout({ onLogout, onCheckOut }: LayoutProps) {
                   </div>
                 </div>
               </div>
-            </UsersProvider>
+              </UsersProvider>
+            </ProjectFilterProvider>
           </EmployeeFilterProvider>
         </AttendanceFilterProvider>
       </TaskManagementFilterProvider>
